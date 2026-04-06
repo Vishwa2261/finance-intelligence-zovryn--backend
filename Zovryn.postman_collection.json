@@ -1,0 +1,591 @@
+{
+  "info": {
+    "name": "Zovryn Finance API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "adminToken", "value": "" },
+    { "key": "analystToken", "value": "" },
+    { "key": "viewerToken", "value": "" },
+    { "key": "transactionId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "1. Register Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vishwa\",\n  \"email\": \"vishwa@test.com\",\n  \"password\": \"123456\",\n  \"role\": \"ADMIN\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('userId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Register Analyst",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Analyst User\",\n  \"email\": \"analyst@test.com\",\n  \"password\": \"123456\",\n  \"role\": \"ANALYST\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Register Viewer (default role)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Viewer User\",\n  \"email\": \"viewer@test.com\",\n  \"password\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Register - Validation Error (empty body)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "5. Register - Duplicate Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate\",\n  \"email\": \"vishwa@test.com\",\n  \"password\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Login Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vishwa@test.com\",\n  \"password\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var token = pm.response.json().data.token;",
+                  "  pm.collectionVariables.set('adminToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Login Analyst",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"analyst@test.com\",\n  \"password\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var token = pm.response.json().data.token;",
+                  "  pm.collectionVariables.set('analystToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Login Viewer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"viewer@test.com\",\n  \"password\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var token = pm.response.json().data.token;",
+                  "  pm.collectionVariables.set('viewerToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Login - Wrong Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vishwa@test.com\",\n  \"password\": \"wrongpass\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Management (Admin Only)",
+      "item": [
+        {
+          "name": "10. List All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "11. Get User by ID (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/users/{{userId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "12. Update User (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/auth/users/{{userId}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vishwa Updated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "13. List Users - Analyst (should 403)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }]
+          }
+        },
+        {
+          "name": "14. List Users - No Token (should 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "15. Create Transaction - Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50000,\n  \"type\": \"INCOME\",\n  \"category\": \"Salary\",\n  \"date\": \"2026-04-01T00:00:00.000Z\",\n  \"note\": \"April salary\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('transactionId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Create Transaction - Admin (Expense)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1200,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Food\",\n  \"date\": \"2026-04-02T00:00:00.000Z\",\n  \"note\": \"Groceries\"\n}"
+            }
+          }
+        },
+        {
+          "name": "17. Create Transaction - Admin (Expense 2)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 800,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Transport\",\n  \"date\": \"2026-04-03T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "18. Create Transaction - Admin (Past Month)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 15000,\n  \"type\": \"INCOME\",\n  \"category\": \"Freelance\",\n  \"date\": \"2026-03-15T00:00:00.000Z\",\n  \"note\": \"March project payment\"\n}"
+            }
+          }
+        },
+        {
+          "name": "19. Create Transaction - Analyst",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{analystToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Software\",\n  \"date\": \"2026-04-05T00:00:00.000Z\",\n  \"note\": \"IDE license\"\n}"
+            }
+          }
+        },
+        {
+          "name": "20. Create Transaction - Viewer (should 403)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{viewerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "21. Create - Bad Amount (should 400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -50,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "22. Create - Bad Type (should 400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"type\": \"INVALID\",\n  \"category\": \"Test\",\n  \"date\": \"2026-04-01T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "23. Create - Bad Date (should 400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"not-a-date\"\n}"
+            }
+          }
+        },
+        {
+          "name": "24. List All Transactions (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "25. List - Filter by EXPENSE",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions?type=EXPENSE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "26. List - Filter by Category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions?category=Food",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "27. List - Filter by Date Range",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions?startDate=2026-04-01T00:00:00.000Z&endDate=2026-04-30T23:59:59.000Z",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "28. List - Pagination",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions?page=1&limit=2",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "29. List - Viewer (sees own only, empty)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }]
+          }
+        },
+        {
+          "name": "30. Get Single Transaction",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "31. Update Transaction (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 55000,\n  \"note\": \"Updated salary\"\n}"
+            }
+          }
+        },
+        {
+          "name": "32. Delete Transaction - Analyst (should 403)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }]
+          }
+        },
+        {
+          "name": "33. Delete Transaction - Admin (soft delete)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "34. Get Deleted Transaction (should 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "35. Summary (Admin - sees all)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "36. Summary (Viewer - sees own)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }]
+          }
+        },
+        {
+          "name": "37. Summary with Date Filter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary?startDate=2026-04-01T00:00:00.000Z&endDate=2026-04-30T23:59:59.000Z",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "38. Category Breakdown (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/category-breakdown",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "39. Category Breakdown - Viewer (should 403)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/category-breakdown",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }]
+          }
+        },
+        {
+          "name": "40. Monthly Trends (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/trends",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "41. Monthly Trends - 3 months",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/trends?months=3",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }]
+          }
+        },
+        {
+          "name": "42. Trends - Viewer (should 403)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/trends",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }]
+          }
+        },
+        {
+          "name": "43. Recent Activity (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/recent",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "44. Recent Activity - limit 3",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/recent?limit=3",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+          }
+        },
+        {
+          "name": "45. Summary - No Token (should 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Misc",
+      "item": [
+        {
+          "name": "46. Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/"
+          }
+        },
+        {
+          "name": "47. 404 - Unknown Route",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/nonexistent"
+          }
+        }
+      ]
+    }
+  ]
+}
